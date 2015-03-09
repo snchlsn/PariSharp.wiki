@@ -1,0 +1,9 @@
+This page documents notable decisions concerning the design of PariSharp, and the reasoning behind them.
+
+#Struct vs. Class#
+Arguably, PARI's numeric value types should be wrapped as structs in C#, because they represent numeric values and because the wrappers have small memory footprints.  PariSharp instead wraps them as classes for two reasons:
+* In C#, structs are not allowed to be derived from other structs.  Wrapping all PARI data types as classes instead makes it possible to use polymorphism to simplify the wrapping of generic operations and metadata.
+* Structs have implicit default constructors that are public and cannot be overridden.  This would be undesirable, because it would make it possible for client code to cause null pointers to be passed to unmanaged functions that do not accept null pointers.
+
+#64-bit Support#
+PariSharp is not being developed with 64-bit architecture in mind, because C# and .NET in general are used primarily for Windows development, and PARI does not support 64-bit for Windows.  That, in turn, is because 64-bit C compilers for Windows break PARI's assumption that longs and pointers can be freely cast back and forth.  PariSharp may support 64-bit in the future in the unlikely event that PARI for Windows does (or maybe even if it doesn't, since Microsoft has decided to make .NET open source).  Making the change, however, would be time-consuming, since unlike the sizes of primitives in C, the sizes of primitives in C# are architecture-independent.  There would need to be heavy use of the preprocessor, conditional on target architecture.  For now, it seems better to focus on making PariSharp more robust, fully featured, and well-documented.  In the meantime, some effort is being made to make PariSharp compatible with longs and ulongs.
